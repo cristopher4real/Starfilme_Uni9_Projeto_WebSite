@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Starfilme</title>
+
+  <!-- Favicon (se estiver usando logo.png) -->
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <style>
+    :root{
+      --bg:#0b0b0d;
+      --panel:#151515;
+      --text:#f1f1f1;
+      --muted:#bdbdbd;
+      --brand:#ffd84d;     /* amarelo neon da logo */
+      --brand-2:#ffe77d;
+      --border:#222;
+    }
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Segoe UI', Arial, sans-serif;
+    }
+
+    body{
+      background:var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    /* HEADER COM LOGO */
+    header{
+      background:linear-gradient(90deg,#152850,#050509);
+      padding:10px 16px;
+      box-shadow:0 2px 10px rgba(0,0,0,.5);
+    }
+    .header-inner{
+      max-width:1120px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      gap:10px;
+    }
+    .logo-btn{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      cursor:pointer;
+      text-decoration:none;
+    }
+    .logo-emoji{
+      font-size:26px;
+      filter:drop-shadow(0 0 6px rgba(255,216,77,.8));
+    }
+    .logo-text{
+      font-size:22px;
+      font-weight:700;
+      color:var(--brand);
+      text-shadow:0 0 10px rgba(255,216,77,.9);
+    }
+
+    #app{
+      max-width:1120px;
+      margin:16px auto 40px;
+      padding:0 16px 24px;
+    }
+
+    .sobre{
+      background:var(--panel);
+      border-radius:14px;
+      padding:16px;
+      margin-bottom:16px;
+      box-shadow:0 0 12px rgba(255,255,255,.05);
+    }
+    .sobre h2{
+      margin-bottom:4px;
+      font-size:22px;
+    }
+    .sobre p{
+      color:var(--muted);
+      line-height:1.4;
+      font-size:14px;
+    }
+    .sobre strong{
+      color:#fff;
+    }
+
+    /* ==== DESTAQUES (CARROSSEL) ==== */
+    .destaques{
+      margin-top:10px;
+      margin-bottom:12px;
+    }
+    .destaques-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:6px;
+    }
+    .destaques-header h2{
+      font-size:20px;
+    }
+    .destaques-arrows{
+      display:flex;
+      gap:6px;
+    }
+    .car-arrow{
+      background:rgba(0,0,0,.6);
+      border:1px solid rgba(255,255,255,.15);
+      color:#fff;
+      border-radius:999px;
+      padding:4px 10px;
+      cursor:pointer;
+      font-size:18px;
+      line-height:1;
+    }
+    .car-arrow:hover{
+      background:rgba(255,216,77,.12);
+      border-color:rgba(255,216,77,.6);
+    }
+
+    .carrossel-track{
+      display:flex;
+      gap:12px;
+      overflow-x:auto;
+      padding:8px 0 4px;
+      scroll-behavior:smooth;
+      min-height:220px; /* garante espaço no mobile */
+    }
+    .carrossel-track::-webkit-scrollbar{
+      height:6px;
+    }
+    .carrossel-track::-webkit-scrollbar-track{
+      background:#050507;
+    }
+    .carrossel-track::-webkit-scrollbar-thumb{
+      background:#333;
+      border-radius:999px;
+    }
+
+    .car-card{
+      flex:0 0 auto;
+      width:150px;
+      cursor:pointer;
+    }
+    @media (min-width:768px){
+      .car-card{ width:170px; }
+    }
+    .car-poster{
+      width:100%;
+      aspect-ratio:2/3;
+      border-radius:12px;
+      object-fit:cover;
+      box-shadow:0 6px 18px rgba(0,0,0,.7);
+      margin-bottom:4px;
+    }
+    .car-title{
+      font-size:13px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .car-meta{
+      font-size:11px;
+      color:var(--muted);
+    }
+
+    /* CONTROLES */
+    .controls{
+      display:grid;
+      grid-template-columns:1.2fr auto auto auto auto auto;
+      gap:8px;
+      align-items:center;
+      margin:12px 0;
+    }
+    @media (max-width:840px){
+      .controls{
+        grid-template-columns:1fr 1fr;
+        grid-template-rows:auto auto auto;
+      }
+      .controls .search{
+        grid-column:1 / -1;
+      }
+    }
+    .search{
+      display:flex;
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:6px 12px;
+    }
+    .search input{
+      flex:1;
+      background:transparent;
+      border:none;
+      color:#fff;
+      outline:none;
+      font-size:14px;
+    }
+    .btn{
+      background:var(--brand);
+      border:none;
+      color:#000;
+      padding:8px 14px;
+      border-radius:999px;
+      font-weight:700;
+      cursor:pointer;
+      font-size:13px;
+      white-space:nowrap;
+    }
+    .btn:hover{
+      background:var(--brand-2);
+    }
+    .select,.toggle{
+      background:var(--panel);
+      border:1px solid var(--border);
+      color:#eaeaea;
+      border-radius:10px;
+      padding:8px 10px;
+      font-size:13px;
+    }
+    .toggle{
+      display:flex;
+      gap:6px;
+      align-items:center;
+      white-space:nowrap;
+    }
+    .toggle input{
+      accent-color:var(--brand);
+    }
+
+    /* CHIPS */
+    .chips{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin:4px 0 10px;
+    }
+    .chip{
+      padding:6px 10px;
+      border-radius:999px;
+      background:#1d1d1f;
+      border:1px solid #2a2a2a;
+      color:#eaeaea;
+      cursor:pointer;
+      font-size:12px;
+    }
+    .chip.active{
+      border-color:var(--brand);
+      box-shadow:0 0 0 2px rgba(255,216,77,.25);
+    }
+
+    /* GRID DE FILMES */
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+      gap:16px;
+    }
+    .card{
+      background:#151515;
+      border:1px solid var(--border);
+      border-radius:14px;
+      overflow:hidden;
+      box-shadow:0 0 12px rgba(0,0,0,.25);
+      transition:transform .25s, box-shadow .25s;
+      cursor:pointer;
+    }
+    .card:hover{
+      transform:translateY(-4px);
+      box-shadow:0 8px 28px rgba(255,216,77,.25);
+    }
+    .poster{
+      width:100%;
+      aspect-ratio:2/3;
+      object-fit:cover;
+      background:#0f0f10;
+    }
+    .info{
+      padding:10px 11px 12px;
+    }
+    .title-row{
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      align-items:center;
+    }
+    .title{
+      font-size:15px;
+      font-weight:700;
+    }
+    .fav{
+      background:transparent;
+      border:1px solid var(--border);
+      color:#eaeaea;
+      padding:6px 9px;
+      border-radius:999px;
+      cursor:pointer;
+      font-size:14px;
+    }
+    .fav.active{
+      border-color:var(--brand);
+      color:var(--brand);
+    }
+    .meta{
+      color:var(--muted);
+      font-size:12px;
+      margin:4px 0 6px;
+    }
+    .rating{
+      font-size:13px;
+      margin-bottom:6px;
+      color:#ffda6b;
+    }
+    .badges{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      margin:4px 0;
+    }
+    .badge{
+      font-size:11px;
+      padding:3px 7px;
+      border-radius:999px;
+      border:1px solid #2a2a2a;
+      background:#101114;
+      color:#cfcfcf;
+    }
+    .badge.watch{border-color:#ffd84d55;color:#ffd84d;}
+    .badge.seen{border-color:#55a0ff55;color:#8cc7ff;}
+    .badge.drop{border-color:#ff6b6b55;color:#ffb0b0;}
+
+    .actions{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      margin-top:6px;
+    }
+    .btn-ghost{
+      background:transparent;
+      border:1px solid var(--border);
+      color:#eaeaea;
+      padding:6px 9px;
+      border-radius:999px;
+      cursor:pointer;
+      font-size:11px;
+    }
+    .btn-ghost:hover{
+      border-color:var(--brand);
+      color:var(--brand);
+    }
+    .mini{
+      font-size:11px;
+      padding:5px 7px;
+    }
+
+    .empty{
+      text-align:center;
+      color:#a8a8a8;
+      margin:22px 0 12px;
+      font-size:14px;
+    }
+
+    .load-more-wrap{
+      margin-top:10px;
+      text-align:center;
+    }
+
+    @media (max-width:600px){
+      .car-arrow{
+        padding:3px 8px;
+        font-size:16px;
+      }
+      .sobre h2{
+        font-size:20px;
+      }
+      .logo-text{
+        font-size:20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <!-- logo clicável volta para o catálogo -->
+      <a class="logo-btn" href="index.html">
+        <span class="logo-emoji">🎬</span>
+        <span class="logo-text">Starfilme</span>
+      </a>
+    </div>
+  </header>
+
+  <div id="app" aria-live="polite">
+    <section class="sobre">
+      <h2>Sobre a Starfilme</h2>
+      <p>
+        Catálogo de recomendações conectado à API do TMDB:
+        <strong>destaques em carrossel</strong>, <strong>busca global</strong>,
+        seletor de <strong>origem do catálogo</strong>, <strong>favoritos</strong>,
+        status à la TV Time e <strong>detalhes com trailer</strong>.
+      </p>
+    </section>
+
+    <!-- DESTAQUES DA SEMANA -->
+    <section class="destaques">
+      <div class="destaques-header">
+        <h2>Destaques da semana</h2>
+        <div class="destaques-arrows">
+          <button id="prevHighlight" class="car-arrow" aria-label="Anterior">‹</button>
+          <button id="nextHighlight" class="car-arrow" aria-label="Próximo">›</button>
+        </div>
+      </div>
+      <div id="carrossel" class="carrossel-track"></div>
+    </section>
+
+    <!-- CONTROLES -->
+    <div class="controls">
+      <label class="search" aria-label="Pesquisar">
+        <input id="q" placeholder="Digite o nome de um filme (ex.: 'Ponyo', 'Vingadores')" />
+      </label>
+
+      <select id="source" class="select" aria-label="Origem do catálogo">
+        <option value="popular">Populares</option>
+        <option value="top_rated">Mais bem avaliados</option>
+        <option value="now_playing">Lançamentos</option>
+      </select>
+
+      <select id="sort" class="select" aria-label="Ordenar por">
+        <option value="titulo-asc">Título (A–Z)</option>
+        <option value="titulo-desc">Título (Z–A)</option>
+        <option value="ano-desc">Ano (mais novo)</option>
+        <option value="ano-asc">Ano (mais antigo)</option>
+        <option value="nota-desc">Nota (maior)</option>
+        <option value="nota-asc">Nota (menor)</option>
+      </select>
+
+      <select id="statusFilter" class="select" aria-label="Filtrar por status">
+        <option value="all">Todos</option>
+        <option value="watch">Quero ver</option>
+        <option value="seen">Visto</option>
+        <option value="drop">Abandonei</option>
+      </select>
+
+      <label class="toggle" for="onlyFavs">
+        <input type="checkbox" id="onlyFavs"> Mostrar favoritos
+      </label>
+
+      <button class="btn" id="clear">Limpar</button>
+    </div>
+
+    <div class="chips" id="chips"></div>
+
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">Carregando catálogo…</div>
+
+    <div class="load-more-wrap">
+      <button id="loadMore" class="btn">Carregar mais</button>
+    </div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function(){
+    const API_KEY  = 'd9fd2fb261b6cc781dbc577cee9ae3c0'; // sua chave
+    const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
+
+    // Mapeamento de gêneros
+    const TMDB_GENRES = {
+      28:'Ação', 12:'Aventura', 16:'Animação', 35:'Comédia',
+      80:'Crime', 99:'Documentário', 18:'Drama', 10751:'Família',
+      14:'Fantasia', 36:'História', 27:'Terror', 10402:'Música',
+      9648:'Mistério', 10749:'Romance', 878:'Ficção Científica',
+      10770:'Cinema TV', 53:'Suspense', 10752:'Guerra', 37:'Faroeste'
+    };
+
+    // Estado
+    let HIGHLIGHTS = [];      // filmes do carrossel (trending)
+    let MOVIES = [];          // filmes da grade
+    let currentMode = 'catalog'; // 'catalog' ou 'search'
+    let currentSource = 'popular';
+    let currentPage = 1;
+    let searchTerm = '';
+
+    // Elementos
+    const grid  = document.getElementById('grid');
+    const empty = document.getElementById('empty');
+    const q     = document.getElementById('q');
+    const chips = document.getElementById('chips');
+    const clearBtn = document.getElementById('clear');
+    const sortSel  = document.getElementById('sort');
+    const statusFilter = document.getElementById('statusFilter');
+    const onlyFavs = document.getElementById('onlyFavs');
+    const sourceSel = document.getElementById('source');
+    const loadMoreBtn = document.getElementById('loadMore');
+
+    const carrossel   = document.getElementById('carrossel');
+    const btnPrevHigh = document.getElementById('prevHighlight');
+    const btnNextHigh = document.getElementById('nextHighlight');
+
+    // LocalStorage: favoritos, status, notas
+    const FAV_KEY = 'starfilme_favs';
+    let favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
+    function saveFavs(){ localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favs))); }
+
+    const LS_STATUS  = 'starfilme_status';
+    const LS_RATINGS = 'starfilme_ratings';
+    const statusMap  = JSON.parse(localStorage.getItem(LS_STATUS) || '{}');
+    const ratingMap  = JSON.parse(localStorage.getItem(LS_RATINGS) || '{}');
+
+    function setStatus(id, s){
+      statusMap[id] = s;
+      localStorage.setItem(LS_STATUS, JSON.stringify(statusMap));
+    }
+    function getStatus(id){ return statusMap[id] || null; }
+
+    function setRating(id, score, review){
+      ratingMap[id] = {
+        score: Number(score) || 0,
+        review: (review || '').slice(0,140)
+      };
+      localStorage.setItem(LS_RATINGS, JSON.stringify(ratingMap));
+    }
+    function getRating(id){ return ratingMap[id] || {score:0, review:''}; }
+
+    // Gêneros/chips
+    const ALL_GENRES = Array.from(new Set(Object.values(TMDB_GENRES))).sort();
+    const activeGenres = new Set();
+
+    function renderChips(){
+      chips.innerHTML = '';
+      ALL_GENRES.forEach(g=>{
+        const el = document.createElement('button');
+        el.className = 'chip';
+        el.textContent = g;
+        el.onclick = ()=>{
+          if (activeGenres.has(g)){
+            activeGenres.delete(g);
+            el.classList.remove('active');
+          }else{
+            activeGenres.add(g);
+            el.classList.add('active');
+          }
+          render();
+        };
+        chips.appendChild(el);
+      });
+    }
+
+    function starSVG(){
+      return '<svg class="star" width="14" height="14" viewBox="0 0 24 24" fill="#FFD54A" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 .587l3.668 7.431L24 9.748l-6 5.85 1.417 8.26L12 19.771l-7.417 4.087L6 15.598 0 9.748l8.332-1.73L12 .588z"/></svg>';
+    }
+
+    // Normalizar filme
+    function normalizeMovie(m){
+      const generos = (m.genre_ids || m.genres || []).map(g => {
+        const id = typeof g === 'object' ? g.id : g;
+        return TMDB_GENRES[id] || g.name;
+      }).filter(Boolean);
+
+      const ano = (m.release_date || m.first_air_date || '').slice(0,4) || '—';
+
+      return {
+        id: String(m.id),
+        titulo: m.title || m.name,
+        ano: ano,
+        genero: generos,
+        nota: m.vote_average || 0,
+        poster: m.poster_path ? (IMG_BASE + m.poster_path) : 'posters/_placeholder.jpg',
+        sinopse: m.overview || 'Sem descrição disponível.',
+        tags: generos.map(g => g.toLowerCase())
+      };
+    }
+
+    // chamadas à API
+    async function fetchTrending(){
+      const url = `https://api.themoviedb.org/3/trending/movie/week?api_key=${API_KEY}&language=pt-BR`;
+      const resp = await fetch(url);
+      const data = await resp.json();
+      return (data.results || []).map(normalizeMovie);
+    }
+
+    async function fetchCatalog(type, page){
+      const url = `https://api.themoviedb.org/3/movie/${type}?api_key=${API_KEY}&language=pt-BR&page=${page}`;
+      const resp = await fetch(url);
+      const data = await resp.json();
+      return (data.results || []).map(normalizeMovie);
+    }
+
+    async function fetchSearch(term, page){
+      const url = `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&language=pt-BR&include_adult=false&query=${encodeURIComponent(term)}&page=${page}`;
+      const resp = await fetch(url);
+      const data = await resp.json();
+      return (data.results || []).map(normalizeMovie);
+    }
+
+    // Render carrossel
+    function renderHighlights(){
+      carrossel.innerHTML = '';
+
+      if (!HIGHLIGHTS.length){
+        const span = document.createElement('span');
+        span.className = 'car-meta';
+        span.textContent = 'Não foi possível carregar os destaques.';
+        carrossel.appendChild(span);
+        return;
+      }
+
+      HIGHLIGHTS.forEach(f=>{
+        const card = document.createElement('div');
+        card.className = 'car-card';
+        card.onclick = ()=> window.location.href = 'detalhe.html?id=' + encodeURIComponent(f.id);
+
+        const img = document.createElement('img');
+        img.className = 'car-poster';
+        img.src = f.poster;
+        img.alt = 'Poster de ' + f.titulo;
+        img.loading = 'lazy';
+        img.onerror = function(){
+          this.onerror = null;
+          this.src = 'posters/_placeholder.jpg';
+        };
+
+        const t = document.createElement('div');
+        t.className = 'car-title';
+        t.textContent = f.titulo;
+
+        const meta = document.createElement('div');
+        meta.className = 'car-meta';
+        meta.textContent = (f.ano || '—') + ' • ' + (f.nota ? f.nota.toFixed(1) + '/10' : 'sem nota');
+
+        card.appendChild(img);
+        card.appendChild(t);
+        card.appendChild(meta);
+        carrossel.appendChild(card);
+      });
+    }
+
+    // filtros + ordenação da grade
+    function applyFilters(data){
+      let arr = data.slice();
+
+      // filtro por status
+      const st = statusFilter.value;
+      if (st !== 'all'){
+        arr = arr.filter(f => getStatus(f.id) === st);
+      }
+
+      // filtro por favoritos
+      if (onlyFavs.checked){
+        arr = arr.filter(f => favs.has(f.id));
+      }
+
+      // filtro por gênero
+      if (activeGenres.size > 0){
+        arr = arr.filter(f =>
+          f.genero.some(g => activeGenres.has(g))
+        );
+      }
+
+      // ordenar
+      const [field, dir] = sortSel.value.split('-');
+      arr.sort((a,b)=>{
+        let va, vb;
+        if (field === 'titulo'){ va = (a.titulo || '').toLowerCase(); vb = (b.titulo || '').toLowerCase(); }
+        else if (field === 'ano'){ va = Number(a.ano) || 0; vb = Number(b.ano) || 0; }
+        else { va = a.nota || 0; vb = b.nota || 0; }
+
+        if (va < vb) return dir === 'asc' ? -1 : 1;
+        if (va > vb) return dir === 'asc' ?  1 : -1;
+        return 0;
+      });
+
+      return arr;
+    }
+
+    // render grade
+    function render(){
+      const filtered = applyFilters(MOVIES);
+
+      grid.innerHTML = '';
+
+      // se não há filmes carregados para esse modo
+      if (!MOVIES.length){
+        if (currentMode === 'search' && searchTerm){
+          empty.textContent = `Nenhum filme encontrado para "${searchTerm}".`;
+        }else{
+          empty.textContent = 'Nenhum filme disponível neste catálogo.';
+        }
+        empty.style.display = 'block';
+        return;
+      }
+
+      // há filmes, mas filtros zeraram tudo
+      if (!filtered.length){
+        if (currentMode === 'search' && searchTerm){
+          empty.textContent = `Nenhum filme encontrado para "${searchTerm}" com os filtros atuais.`;
+        }else{
+          empty.textContent = 'Nenhum filme encontrado nesse catálogo com os filtros atuais.';
+        }
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+
+      filtered.forEach(f=>{
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.setAttribute('data-id', f.id);
+
+        const img = document.createElement('img');
+        img.className = 'poster';
+        img.src = f.poster;
+        img.alt = 'Poster de ' + f.titulo;
+        img.loading = 'lazy';
+        img.onerror = function(){
+          this.onerror = null;
+          this.src = 'posters/_placeholder.jpg';
+        };
+
+        const info = document.createElement('div');
+        info.className = 'info';
+
+        const row = document.createElement('div');
+        row.className = 'title-row';
+
+        const t = document.createElement('div');
+        t.className = 'title';
+        t.textContent = f.titulo;
+
+        const favBtn = document.createElement('button');
+        const isFav = favs.has(f.id);
+        favBtn.className = 'fav' + (isFav ? ' active' : '');
+        favBtn.setAttribute(
+          'aria-label',
+          (isFav ? 'Remover dos favoritos: ' : 'Adicionar aos favoritos: ') + f.titulo
+        );
+        favBtn.textContent = isFav ? '♥' : '♡';
+        favBtn.onclick = function(ev){
+          ev.stopPropagation();
+          if (favs.has(f.id)) favs.delete(f.id);
+          else favs.add(f.id);
+          saveFavs();
+          render();
+        };
+
+        row.appendChild(t);
+        row.appendChild(favBtn);
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = f.ano + (f.genero.length ? (' • ' + f.genero.join(', ')) : '');
+
+        const rating = document.createElement('div');
+        rating.className = 'rating';
+        rating.innerHTML = starSVG() + ' <strong>' + (f.nota || 0).toFixed(1) + '</strong>/10';
+
+        const badges = document.createElement('div');
+        badges.className = 'badges';
+        const s = getStatus(f.id);
+        if (s === 'watch') badges.innerHTML += '<span class="badge watch">Quero ver</span>';
+        if (s === 'seen')  badges.innerHTML += '<span class="badge seen">Visto</span>';
+        if (s === 'drop')  badges.innerHTML += '<span class="badge drop">Abandonei</span>';
+
+        const desc = document.createElement('p');
+        desc.textContent = f.sinopse;
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const btnWatch = document.createElement('button');
+        btnWatch.className = 'btn-ghost mini';
+        btnWatch.textContent = 'Quero ver';
+        btnWatch.onclick = function(ev){
+          ev.stopPropagation();
+          setStatus(f.id,'watch'); render();
+        };
+
+        const btnSeen = document.createElement('button');
+        btnSeen.className = 'btn-ghost mini';
+        btnSeen.textContent = 'Marcar visto';
+        btnSeen.onclick = function(ev){
+          ev.stopPropagation();
+          setStatus(f.id,'seen'); render();
+        };
+
+        const btnDrop = document.createElement('button');
+        btnDrop.className = 'btn-ghost mini';
+        btnDrop.textContent = 'Abandonei';
+        btnDrop.onclick = function(ev){
+          ev.stopPropagation();
+          setStatus(f.id,'drop'); render();
+        };
+
+        const user = getRating(f.id);
+        const scoreInput = document.createElement('input');
+        scoreInput.type = 'number';
+        scoreInput.min = '0';
+        scoreInput.max = '10';
+        scoreInput.step = '0.5';
+        scoreInput.value = user.score || '';
+        scoreInput.placeholder = 'minha nota';
+        scoreInput.className = 'select mini';
+        scoreInput.style.width = '90px';
+        scoreInput.onclick = e => e.stopPropagation();
+        scoreInput.onchange = () => {
+          setRating(f.id, scoreInput.value, user.review);
+          render();
+        };
+
+        const btnReview = document.createElement('button');
+        btnReview.className = 'btn-ghost mini';
+        btnReview.textContent = 'Review';
+        btnReview.onclick = function(ev){
+          ev.stopPropagation();
+          const current = getRating(f.id).review || '';
+          const text = prompt('Escreva sua opinião (até 140 caracteres):', current);
+          if (text !== null){
+            setRating(f.id, getRating(f.id).score, text);
+            render();
+          }
+        };
+
+        actions.appendChild(btnWatch);
+        actions.appendChild(btnSeen);
+        actions.appendChild(btnDrop);
+        actions.appendChild(scoreInput);
+        actions.appendChild(btnReview);
+
+        const mini = getRating(f.id);
+        if (mini.review){
+          const miniDiv = document.createElement('div');
+          miniDiv.style.cssText = 'margin-top:6px;color:#cfcfcf;font-size:12px;opacity:.9';
+          miniDiv.textContent = '“' + mini.review + '”';
+          info.appendChild(miniDiv);
+        }
+
+        info.appendChild(row);
+        info.appendChild(meta);
+        info.appendChild(rating);
+        info.appendChild(badges);
+        info.appendChild(desc);
+        info.appendChild(actions);
+
+        card.appendChild(img);
+        card.appendChild(info);
+
+        card.addEventListener('click', function(){
+          window.location.href = 'detalhe.html?id=' + encodeURIComponent(f.id);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // BUSCA (debounce)
+    let searchTimeout = null;
+    async function handleSearch(){
+      const term = q.value.trim();
+      searchTerm = term;
+
+      if (!term){
+        currentMode = 'catalog';
+        currentPage = 1;
+        await loadCatalog(true);
+        return;
+      }
+
+      currentMode = 'search';
+      currentPage = 1;
+      empty.textContent = 'Buscando filmes...';
+      empty.style.display = 'block';
+
+      try{
+        MOVIES = await fetchSearch(term, 1);
+        render();
+      }catch(e){
+        console.error(e);
+        empty.textContent = 'Erro ao buscar filmes.';
+        empty.style.display = 'block';
+      }
+    }
+    q.addEventListener('input', function(){
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(handleSearch, 600);
+    });
+
+    // catálogo
+    async function loadCatalog(reset){
+      try{
+        if (reset){
+          currentPage = 1;
+          empty.textContent = 'Carregando catálogo…';
+          empty.style.display = 'block';
+        }
+
+        const pageToLoad = currentPage;
+        const list = await fetchCatalog(currentSource, pageToLoad);
+
+        // remove IDs que já estão nos destaques para não duplicar
+        const highlightIds = new Set(HIGHLIGHTS.map(f => f.id));
+
+        const cleaned = list.filter(f => !highlightIds.has(f.id));
+
+        if (reset){
+          MOVIES = cleaned;
+        }else{
+          MOVIES = MOVIES.concat(cleaned);
+        }
+        render();
+      }catch(e){
+        console.error(e);
+        empty.textContent = 'Erro ao carregar catálogo.';
+        empty.style.display = 'block';
+      }
+    }
+
+    // botões
+    sortSel.addEventListener('change', render);
+    statusFilter.addEventListener('change', render);
+    onlyFavs.addEventListener('change', render);
+
+    sourceSel.addEventListener('change', async function(){
+      currentSource = this.value;
+      currentMode = 'catalog';
+      await loadCatalog(true);
+    });
+
+    clearBtn.addEventListener('click', async function(){
+      q.value = '';
+      searchTerm = '';
+      sortSel.value = 'titulo-asc';
+      statusFilter.value = 'all';
+      onlyFavs.checked = false;
+      activeGenres.clear();
+      Array.prototype.forEach.call(chips.children, c => c.classList.remove('active'));
+      currentMode = 'catalog';
+      currentPage = 1;
+      await loadCatalog(true);
+    });
+
+    loadMoreBtn.addEventListener('click', async function(){
+      currentPage += 1;
+      if (currentMode === 'search' && searchTerm){
+        const more = await fetchSearch(searchTerm, currentPage);
+        MOVIES = MOVIES.concat(more);
+        render();
+      }else{
+        await loadCatalog(false);
+      }
+    });
+
+    // scroll do carrossel
+    btnPrevHigh.addEventListener('click', function(){
+      carrossel.scrollBy({left:-250, behavior:'smooth'});
+    });
+    btnNextHigh.addEventListener('click', function(){
+      carrossel.scrollBy({left:250, behavior:'smooth'});
+    });
+
+    // init
+    (async function init(){
+      renderChips();
+
+      try{
+        // carrega destaques
+        HIGHLIGHTS = await fetchTrending();
+        renderHighlights();
+      }catch(e){
+        console.error(e);
+      }
+
+      // catálogo inicial
+      await loadCatalog(true);
+    })();
+
+  });
+  </script>
+</body>
+</html>
